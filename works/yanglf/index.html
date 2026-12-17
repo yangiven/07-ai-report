@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover">
+<meta name="theme-color" content="#050d18">
+<meta name="description" content="平面钢筋绑扎机器人科普 H5 升级版：AI 生成配图与动态影像，保留翻卡、小测、时间轴与情境决策。">
+<title>平面钢筋绑扎机器人｜智能建造科普影像版</title>
+<style>
+:root{
+  --cy:#00f2fe;--cy-soft:rgba(0,242,254,.14);--cy-line:rgba(0,242,254,.22);
+  --amber:#ffb457;--bad:#ff6b6b;--ok:#4ee6a8;
+  --bg:#050d18;--tx:#e8f6ff;--mut:#8aa4bd;--dim:#5b748e;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:#03080f;color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased}
+.page{position:relative;max-width:480px;margin:0 auto;overflow:hidden;background-color:var(--bg);
+  background-image:radial-gradient(circle at 0 0,rgba(0,242,254,.16) 1.2px,transparent 1.6px),linear-gradient(rgba(0,242,254,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(0,242,254,.055) 1px,transparent 1px),repeating-linear-gradient(45deg,rgba(130,160,190,.035) 0 2px,transparent 2px 28px);
+  background-size:34px 34px,34px 34px,34px 34px,auto;box-shadow:0 0 70px rgba(0,242,254,.08)}
+
+/* 顶部：进度条 + AI 提示 */
+#progress{position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:3px;z-index:99;background:rgba(255,255,255,.05)}
+#progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0093a7,var(--cy));box-shadow:0 0 10px var(--cy)}
+.ai-notice{position:fixed;top:9px;left:50%;transform:translateX(-50%);width:min(calc(100% - 24px),456px);z-index:98;text-align:center;pointer-events:none}
+.ai-notice span{display:inline-block;font-size:9px;letter-spacing:.04em;color:#cfe8f2;background:rgba(5,15,26,.82);border:1px solid var(--cy-line);border-radius:20px;padding:3px 10px;backdrop-filter:blur(6px)}
+
+/* 右侧圆点导航 */
+.dots{position:fixed;right:calc(50% - 226px);top:50%;transform:translateY(-50%);z-index:90;display:flex;flex-direction:column;gap:14px}
+.dots a{position:relative;width:8px;height:8px;border-radius:50%;background:#3d5b76;border:1px solid rgba(0,242,254,.3);transition:.25s}
+.dots a.on{background:var(--cy);box-shadow:0 0 0 4px rgba(0,242,254,.14),0 0 12px var(--cy)}
+.dots a::after{content:attr(data-label);position:absolute;right:18px;top:-6px;white-space:nowrap;font-size:10px;color:var(--mut);opacity:0;transition:.2s}
+.dots a:hover::after,.dots a.on::after{opacity:1}
+@media(max-width:520px){.dots{right:7px;gap:11px}.dots a::after{display:none}}
+
+/* 屏与图层 */
+.screen{position:relative;min-height:100svh;padding:80px 26px 66px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.bg-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.shade{position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(3,10,18,.58),rgba(3,10,18,.93))}
+.screen.hero .bg-img{opacity:.82}
+.screen.hero .shade{background:linear-gradient(180deg,rgba(3,10,18,.36) 0%,rgba(3,10,18,.66) 52%,rgba(3,10,18,.96) 100%)}
+.screen.break .bg-img{opacity:.42}
+.screen.data .bg-img{opacity:.48}
+.content{position:relative;z-index:2;width:100%}
+
+/* 通用 */
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:10px;letter-spacing:.2em;font-weight:800;color:var(--cy);margin:0 0 14px}
+.kicker b{font-size:10px;color:var(--dim);font-weight:700}
+h2{font-size:30px;line-height:1.32;letter-spacing:-.03em;margin:0 0 12px;font-weight:800}
+h2 em{font-style:normal;color:var(--cy);text-shadow:0 0 22px rgba(0,242,254,.35)}
+.lead{font-size:13px;color:var(--mut);margin:0 0 24px;max-width:360px}
+.card{background:linear-gradient(155deg,rgba(17,35,55,.96),rgba(8,21,35,.96));border:1px solid var(--cy-line);border-radius:16px;padding:16px;box-shadow:0 14px 34px rgba(0,0,0,.34)}
+.glass{background:linear-gradient(155deg,rgba(13,32,52,.78),rgba(6,18,31,.82));border:1px solid rgba(0,242,254,.3);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.verify{display:inline-block;font-size:9px;letter-spacing:.04em;color:var(--cy);border:1px solid var(--cy-line);background:var(--cy-soft);border-radius:5px;padding:2px 7px;margin-top:8px;white-space:nowrap}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}
+.scrollcue{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:.22em;color:var(--dim);text-align:center;z-index:3}
+.scrollcue i{display:block;width:1px;height:24px;margin:7px auto 0;background:linear-gradient(var(--cy),transparent);animation:cue 1.8s infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}55%{transform:scaleY(1);transform-origin:top}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* 01 钩子 */
+.hero h1{font-size:36px;line-height:1.28;letter-spacing:-.04em;margin:10px 0 14px;font-weight:800;text-shadow:0 4px 24px rgba(0,0,0,.7)}
+.hero h1 em{font-style:normal;color:var(--cy)}
+.hero .tagline{font-size:12px;color:#c3dbea;margin:0 0 20px;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.pain-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.pain h4{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:7px}
+.pain h4 span{font-size:9px;color:var(--amber);border:1px solid rgba(255,180,87,.4);border-radius:4px;padding:1px 5px}
+.pain p{margin:0;font-size:11.5px;color:var(--mut);line-height:1.6}
+.note{border-left:2px solid var(--cy);background:var(--cy-soft);border-radius:0 10px 10px 0;padding:10px 12px;font-size:11.5px;color:#b9d8e8;margin-top:13px}
+
+/* 02 困境 */
+.bars{display:grid;gap:14px;margin-bottom:16px}
+.bar-row{font-size:11px;color:var(--mut)}
+.bar-row .bl{display:flex;justify-content:space-between;margin-bottom:6px}
+.bar-row .bl b{color:var(--tx)}
+.track{height:8px;border-radius:8px;background:rgba(255,255,255,.06);overflow:hidden;position:relative}
+.track i{position:absolute;inset:0 auto 0 0;border-radius:8px;background:linear-gradient(90deg,#0e7d95,var(--cy))}
+.track.warm i{background:linear-gradient(90deg,#9b6330,var(--amber))}
+.tri-grid{display:grid;gap:10px}
+.tri{display:flex;gap:12px;align-items:flex-start}
+.tri .n{flex:0 0 28px;height:28px;border:1px solid var(--cy-line);border-radius:8px;display:grid;place-items:center;font-size:11px;color:var(--cy);background:var(--cy-soft)}
+.tri h4{font-size:13px;margin:2px 0 3px}
+.tri p{font-size:11.5px;color:var(--mut);margin:0}
+
+/* 03 突围：时间轴 */
+.tl{position:relative;padding-left:24px;margin-top:4px}
+.tl::before{content:"";position:absolute;left:6px;top:10px;bottom:14px;width:1px;background:linear-gradient(var(--cy),rgba(0,242,254,.1))}
+.tl-item{position:relative;margin-bottom:10px}
+.tl-item::before{content:"";position:absolute;left:-23px;top:16px;width:9px;height:9px;border-radius:50%;background:var(--panel,#0d1c2d);border:2px solid var(--cy);box-shadow:0 0 0 4px rgba(0,242,254,.08)}
+.tl-btn{width:100%;text-align:left;border:1px solid var(--cy-line);border-radius:13px;background:rgba(13,28,45,.9);color:var(--tx);font-family:inherit;padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tl-btn .t{font-size:13px;font-weight:700}
+.tl-btn .s{display:block;font-size:10px;color:var(--dim);font-weight:400;margin-top:2px}
+.tl-btn .arrow{color:var(--cy);font-size:12px;transition:transform .3s}
+.tl-item.open .arrow{transform:rotate(90deg)}
+.tl-body{max-height:0;overflow:hidden;transition:max-height .38s ease}
+.tl-item.open .tl-body{max-height:220px}
+.tl-body .inner{font-size:11.5px;color:var(--mut);padding:11px 14px 13px;border-right:1px solid var(--cy-line);border-bottom:1px solid var(--cy-line);border-left:1px solid var(--cy-line);border-radius:0 0 13px 13px;background:rgba(8,20,33,.9);margin-top:-3px}
+.tip{font-size:10px;color:var(--dim);margin-top:14px}
+
+/* 04 破壁 */
+.flip-wrap{display:grid;gap:11px;margin-bottom:16px}
+.flip{perspective:1000px;height:176px;cursor:pointer}
+.flip-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .62s cubic-bezier(.2,.8,.2,1)}
+.flip.on .flip-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;padding:15px;display:flex;flex-direction:column;border:1px solid rgba(0,242,254,.3);box-shadow:0 14px 32px rgba(0,0,0,.32);background:linear-gradient(155deg,rgba(15,38,61,.82),rgba(6,19,32,.86));backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.face.back{transform:rotateY(180deg);border-color:rgba(0,242,254,.5)}
+.face .ft{font-size:10px;letter-spacing:.14em;color:var(--cy);font-weight:800}
+.face h4{font-size:15px;margin:8px 0 6px}
+.face p{font-size:11.5px;color:var(--mut);margin:0;line-height:1.65}
+.face .hint{margin-top:auto;font-size:9.5px;color:var(--cy)}
+.param-float{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:18px}
+.param-float .pf{background:rgba(6,20,33,.66);border:1px solid rgba(0,242,254,.28);border-radius:12px;padding:11px;backdrop-filter:blur(8px)}
+.param-float .pf b{font-size:16px;color:var(--cy);display:block;letter-spacing:-.02em}
+.param-float .pf small{font-size:9.5px;color:var(--mut);display:block;margin-top:3px;line-height:1.45}
+.quiz{border-top:1px dashed rgba(0,242,254,.22);padding-top:16px;margin-top:6px}
+.qhead{font-size:12px;font-weight:700;margin:0 0 9px}
+.qhead span{color:var(--cy);margin-right:6px}
+.opts{display:grid;gap:7px}
+.opt{text-align:left;border:1px solid var(--cy-line);background:rgba(8,22,36,.82);color:var(--tx);font-family:inherit;font-size:11.5px;border-radius:9px;padding:9px 11px;cursor:pointer;transition:.2s}
+.opt:hover{border-color:var(--cy)}
+.opt.right{background:rgba(78,230,168,.14);border-color:var(--ok);color:#c9ffe7}
+.opt.wrong{background:rgba(255,107,107,.14);border-color:var(--bad);color:#ffd0d0}
+.opt:disabled{cursor:default;opacity:.8}
+.fb{display:none;margin-top:9px;font-size:11px;line-height:1.6;border-radius:9px;padding:9px 11px}
+.fb.show{display:block}
+.fb.good{background:rgba(78,230,168,.12);border:1px solid rgba(78,230,168,.3);color:#bdf3d9}
+.fb.bad{background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.3);color:#ffd3d3}
+.retry{display:none;margin-top:7px;background:none;border:0;color:var(--cy);font-size:10px;font-family:inherit;cursor:pointer;padding:0;text-decoration:underline}
+.retry.show{display:inline-block}
+
+/* 05 数据 + 视频 */
+.video-card{padding:13px}
+.video-card h4{font-size:13px;margin:0 0 8px}
+.video-box{position:relative;border-radius:11px;overflow:hidden;border:1px solid var(--cy-line);background:#020810}
+.video-box video{width:100%;height:auto;display:block;max-height:62vh;object-fit:contain;background:#020810;cursor:pointer}
+.video-box .playmark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(5,15,26,.62);border:1px solid var(--cy);color:var(--cy);font-size:20px;pointer-events:none;transition:.25s}
+.video-box.playing .playmark{opacity:0}
+.vctrl{display:flex;align-items:center;gap:8px;margin-top:10px}
+.vbtn{border:1px solid var(--cy-line);background:rgba(8,22,36,.82);color:var(--cy);font-family:inherit;font-size:10.5px;border-radius:8px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+.vbtn.act{background:var(--cy-soft);border-color:var(--cy)}
+.vbar{flex:1;height:4px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden}
+.vbar i{display:block;height:100%;width:0;background:var(--cy)}
+.vtime{font-size:9px;color:var(--dim);font-variant-numeric:tabular-nums}
+.vdesc{font-size:11px;color:var(--mut);margin:10px 0 0;line-height:1.6}
+.ai-cap{font-size:9.5px;color:var(--amber);margin:6px 0 0}
+
+/* 06 接力 */
+.scene-svg{width:100%;height:auto;display:block;border-radius:11px;background:rgba(5,15,26,.7);border:1px solid var(--cy-line);margin:4px 0 12px}
+.scene-svg .rt{stroke:#adcadf;stroke-width:1;opacity:.55}
+.scene-svg .dot{fill:#2e6d8e}
+.scene-svg .obst{fill:rgba(255,180,87,.16);stroke:var(--amber);stroke-width:1.4}
+.scene-svg text{fill:#8aa4bd;font-size:9px;font-family:inherit}
+.scene-svg .route{fill:none;stroke-width:3;stroke-linecap:round;opacity:0;stroke-dasharray:420;stroke-dashoffset:420;transition:opacity .3s,stroke-dashoffset .85s ease}
+#routeA{stroke:var(--bad)}#routeB{stroke:var(--cy)}
+.scene.a #routeA,.scene.b #routeB{opacity:1;stroke-dashoffset:0}
+.choice{display:grid;gap:8px}
+.choice button{text-align:left;border:1px solid var(--cy-line);background:rgba(11,25,40,.9);color:var(--tx);font-family:inherit;font-size:11.5px;line-height:1.55;border-radius:10px;padding:10px 12px;cursor:pointer}
+.choice button:hover{border-color:var(--cy)}
+.choice button.sel{border-color:var(--cy);background:var(--cy-soft)}
+.choice button.sel.alt{border-color:var(--amber);background:rgba(255,180,87,.1)}
+.result{display:none;margin-top:11px;border-radius:11px;padding:11px 12px;font-size:11.5px;line-height:1.65}
+.result.show{display:block}
+.result.a{background:rgba(255,107,107,.09);border:1px solid rgba(255,107,107,.28);color:#ffd6d6}
+.result.b{background:var(--cy-soft);border:1px solid var(--cy-line);color:#c6eaf3}
+.result b{display:block;margin-bottom:3px}
+.role{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.role div{background:rgba(13,28,45,.9);border:1px solid var(--cy-line);border-radius:12px;padding:11px 9px;text-align:center}
+.role strong{display:block;font-size:12px;color:var(--cy);margin-bottom:4px}
+.role span{font-size:10px;color:var(--mut);line-height:1.5}
+.final{font-size:16px;font-weight:800;line-height:1.55;margin:20px 0 0;text-align:center}
+.final em{font-style:normal;color:var(--cy)}
+footer{position:relative;z-index:2;padding:22px 24px 42px;border-top:1px solid rgba(0,242,254,.14);font-size:10px;color:var(--dim);line-height:1.8;background:rgba(3,10,18,.9)}
+footer b{color:var(--mut);display:block;margin-bottom:5px;letter-spacing:.1em}
+footer .disclaimer{color:var(--cy);margin-top:8px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<div id="progress"><i></i></div>
+<div class="ai-notice"><span>配图为 AI 生成示意，非真实影像</span></div>
+<nav class="dots" aria-label="六屏章节导航">
+  <a href="#s1" data-label="钩子" class="on"></a>
+  <a href="#s2" data-label="困境"></a>
+  <a href="#s3" data-label="突围"></a>
+  <a href="#s4" data-label="破壁"></a>
+  <a href="#s5" data-label="数据"></a>
+  <a href="#s6" data-label="接力"></a>
+</nav>
+
+<div class="page">
+
+<!-- ============ 01 主视觉 / 钩子 ============ -->
+<section class="screen hero" id="s1">
+  <img class="bg-img" src="assets/robot-hero.jpg" alt="AI 生成示意图：一台带机械臂的平面钢筋绑扎机器人正在复杂钢筋网片上作业，背景为现代化建筑工地">
+  <div class="shade"></div>
+  <div class="content">
+    <p class="kicker reveal"><b>01 /</b> 钩子 · HOOK</p>
+    <h1 class="reveal d1">最基础的一道工序<br><em>最磨人的一道活</em></h1>
+    <p class="tagline reveal d2">在钢筋网片上，每一个交叉点都要用扎丝绑牢。动作单一、节点密集，却决定了建筑骨架的可靠程度。</p>
+    <div class="pain-grid">
+      <div class="card pain reveal d2"><h4><span>01</span>效率低</h4><p>节点数量随面积迅速增加，大面积网片的绑扎进度高度依赖人手投入。</p></div>
+      <div class="card pain reveal d3"><h4><span>02</span>易劳损</h4><p>长期蹲姿、弯腰与重复手腕动作，给腰背和关节带来持续负担。</p></div>
+    </div>
+    <div class="note reveal d3">现场观察：疲劳与作业环境，也会影响绑扎质量的一致性。</div>
+    <p style="font-size:9px;color:#c8dfec;margin:12px 0 0">配图为 AI 生成示意，非真实影像。</p>
+  </div>
+  <div class="scrollcue">向下滑动<i></i></div>
+</section>
+
+<!-- ============ 02 困境 ============ -->
+<section class="screen" id="s2">
+  <div class="content">
+    <p class="kicker reveal"><b>02 /</b> 困境 · DILEMMA</p>
+    <h2 class="reveal d1">人不够了<br>工程却<em>更复杂了</em></h2>
+    <p class="lead reveal d2">建筑业面临的不是单一问题，而是用工结构、质量要求和工期压力同时收紧。</p>
+    <div class="bars reveal d2">
+      <div class="bar-row"><div class="bl"><span>一线技能用工供给</span><b>趋紧</b></div><div class="track warm"><i style="width:36%"></i></div></div>
+      <div class="bar-row"><div class="bl"><span>质量与工期要求</span><b>提高</b></div><div class="track"><i style="width:82%"></i></div></div>
+      <div class="bar-row"><div class="bl"><span>标准化、数字化需求</span><b>增强</b></div><div class="track"><i style="width:68%"></i></div></div>
+    </div>
+    <p style="font-size:9px;color:var(--dim);margin:-6px 0 18px">示意图仅表达趋势关系，不代表统计数据。<span class="verify">以官方发布为准</span></p>
+    <div class="tri-grid">
+      <div class="tri reveal"><div class="n">A</div><div><h4>用工结构变化</h4><p>繁重、重复性工序对年轻从业者的吸引力下降，现场技能人才接续承压。</p></div></div>
+      <div class="tri reveal d1"><div class="n">B</div><div><h4>转型需求明确</h4><p>把重复劳动交给装备，让人转向操作、检查与现场管理，成为行业共识。</p></div></div>
+      <div class="tri reveal d2"><div class="n">C</div><div><h4>政策与产业同向</h4><p>智能建造与建筑工业化协同推进，机器人开始在真实工序中寻找落点。</p></div></div>
+    </div>
+    <div class="note reveal d3">关键判断：智能建造不是“炫技”，而是回答“谁来建、怎么建得稳”。</div>
+  </div>
+</section>
+
+<!-- ============ 03 突围 / 时间轴 ============ -->
+<section class="screen" id="s3">
+  <div class="content">
+    <p class="kicker reveal"><b>03 /</b> 突围 · BREAKTHROUGH</p>
+    <h2 class="reveal d1">从扎丝枪<br>到<em>自主绑扎</em></h2>
+    <p class="lead reveal d2">国产平面钢筋绑扎机器人面向水平钢筋网片，把“找点—行走—绑扎—换列”连成一条自动作业链。点击节点，展开各阶段的突破。</p>
+    <div class="tl">
+      <div class="tl-item reveal">
+        <button class="tl-btn" aria-expanded="false"><span><span class="t">需求定义：把工序拆成动作</span><span class="s">从人工作业到可执行规则</span></span><span class="arrow">›</span></button>
+        <div class="tl-body"><div class="inner">将平面网片绑扎拆解为识别、定位、送丝、绕扣、切断与换列等步骤，明确适合自动化的作业工况与边界。</div></div>
+      </div>
+      <div class="tl-item reveal d1">
+        <button class="tl-btn" aria-expanded="false"><span><span class="t">样机验证：让动作连起来</span><span class="s">感知与执行协同</span></span><span class="arrow">›</span></button>
+        <div class="tl-body"><div class="inner">围绕视觉找点、行走机构与绑扎执行机构的配合进行验证，解决“看得见、走得到、绑得上”的协同问题。</div></div>
+      </div>
+      <div class="tl-item reveal d2">
+        <button class="tl-btn" aria-expanded="false"><span><span class="t">工地实测：接受现场检验</span><span class="s">真实工况适配</span></span><span class="arrow">›</span></button>
+        <div class="tl-body"><div class="inner">在真实项目中面对网片转移、耗材更换、作业衔接等具体问题，持续优化设备与施工流程的配合。</div></div>
+      </div>
+      <div class="tl-item reveal d3">
+        <button class="tl-btn" aria-expanded="false"><span><span class="t">多场景拓展：走向更广工地</span><span class="s">从楼板到交通基建</span></span><span class="arrow">›</span></button>
+        <div class="tl-body"><div class="inner">应用报道从楼板、筏板等平面场景扩展到桥梁、高铁梁场等工程，并出现海外项目应用的公开报道。</div></div>
+      </div>
+    </div>
+    <p class="tip reveal d3">阶段划分依据公开报道整理，具体时间以官方发布为准。<span class="verify">以官方发布为准</span></p>
+  </div>
+</section>
+
+<!-- ============ 04 破壁 / 图2 + 翻卡 + 参数浮层 + 小测 ============ -->
+<section class="screen break" id="s4">
+  <img class="bg-img" src="assets/robot-vision.jpg" alt="AI 生成示意图：机器人视觉传感器发射红色激光网格，精确扫描识别钢筋交叉点的科技特写">
+  <div class="shade"></div>
+  <div class="content">
+    <p class="kicker reveal"><b>04 /</b> 破壁 · CORE TECH</p>
+    <h2 class="reveal d1">看得准<br>才能<em>绑得稳</em></h2>
+    <p class="lead reveal d2">点击卡片翻到背面，看看机器视觉与机械臂是如何配合的。</p>
+    <div class="flip-wrap">
+      <div class="flip reveal d2" tabindex="0" role="button" aria-label="机器视觉知识卡，点击翻转">
+        <div class="flip-in">
+          <div class="face front"><div class="ft">FRONT / 感知</div><h4>机器视觉识别</h4><p>从钢筋网片中找出交叉点，是自动绑扎的第一步。视觉系统把现场图像转化为可供机器人使用的位置信息。</p><div class="hint">↻ 点击翻转：看机械臂如何定位</div></div>
+          <div class="face back"><div class="ft">BACK / 执行</div><h4>机械臂高精度定位</h4><p>识别结果被转换为作业坐标，执行机构对准目标节点，完成送丝、绕扣与切断。感知与执行的配合，决定了绑扎是否可靠。</p><div class="hint">↺ 点击翻回正面</div></div>
+        </div>
+      </div>
+      <div class="flip reveal d3" tabindex="0" role="button" aria-label="自动绑扎知识卡，点击翻转">
+        <div class="flip-in">
+          <div class="face front"><div class="ft">FRONT / 动作</div><h4>自动绑扎动作</h4><p>送丝、绕扣、切断、压平丝头连续完成，把原本分散的人工动作集成为一套可执行机构。</p><div class="hint">↻ 点击翻转：看它如何换列避障</div></div>
+          <div class="face back"><div class="ft">BACK / 连续作业</div><h4>自动换列与避障</h4><p>完成一列后自动切换下一列，遇到障碍可调整路径，作业状态支持远程监控，减少人工反复干预。</p><div class="hint">↺ 点击翻回正面</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="param-float">
+      <div class="pf reveal"><b>500—700 节点/小时</b><small>公开报道中的获奖机型综合绑扎效率<span class="verify">以官方发布为准</span></small></div>
+      <div class="pf reveal d1"><b>99% 合格率</b><small>部分企业产品公开资料标注的绑扎质量表现<span class="verify">以官方发布为准</span></small></div>
+      <div class="pf reveal d1"><b>连续作业潜力</b><small>公开实测报道提及具备长时间作业能力<span class="verify">以官方发布为准</span></small></div>
+      <div class="pf reveal d2"><b>约 20% 扎丝节省</b><small>部分企业产品公开资料提及的耗材表现<span class="verify">以官方发布为准</span></small></div>
+    </div>
+
+    <div class="quiz">
+      <p class="qhead"><span>小测 01</span>机器人如何识别钢筋交叉点？</p>
+      <div class="opts" id="q1">
+        <button class="opt" data-ans="A">A. 超声波测距</button>
+        <button class="opt" data-ans="B">B. 视觉识别与图像处理</button>
+      </div>
+      <div class="fb" id="fb1" aria-live="polite"></div>
+      <button class="retry" data-for="q1">↺ 重新作答</button>
+    </div>
+    <div class="quiz">
+      <p class="qhead"><span>小测 02</span>绑完一列后，机器人通常如何继续作业？</p>
+      <div class="opts" id="q2">
+        <button class="opt" data-ans="A">A. 必须由工人搬回起点</button>
+        <button class="opt" data-ans="B">B. 自动换列，继续推进</button>
+      </div>
+      <div class="fb" id="fb2" aria-live="polite"></div>
+      <button class="retry" data-for="q2">↺ 重新作答</button>
+    </div>
+    <p style="font-size:9px;color:var(--dim);margin:14px 0 0">底图为 AI 生成示意，非真实影像。</p>
+  </div>
+</section>
+
+<!-- ============ 05 数据屏 / 图3 + 视频 ============ -->
+<section class="screen data" id="s5">
+  <img class="bg-img" src="assets/smart-site.jpg" alt="AI 生成示意图：建筑机器人赋能智慧工地的现代化场景，包含无人机、数字模型与多台施工机器人">
+  <div class="shade"></div>
+  <div class="content">
+    <p class="kicker reveal"><b>05 /</b> 数据 · IN MOTION</p>
+    <h2 class="reveal d1">在真实工地里<br>看见<em>动态证据</em></h2>
+    <p class="lead reveal d2">下面这段示意短片，演示机器人沿钢筋网片逐点绑扎的动作过程。</p>
+
+    <div class="card video-card reveal d2">
+      <h4>▶ 自动绑扎过程示意</h4>
+      <div class="video-box" id="videoBox">
+        <video id="clip" src="assets/robot-tying.mp4" poster="assets/robot-hero.jpg" preload="metadata" muted playsinline loop
+               aria-label="AI 生成示意短片：机器人沿钢筋网片自动绑扎，机械臂逐点完成送丝与绕扣">
+          您的浏览器不支持视频播放，请直接打开 assets/robot-tying.mp4 查看。
+        </video>
+        <div class="playmark" id="playmark" aria-hidden="true">▶</div>
+      </div>
+      <div class="vctrl">
+        <button class="vbtn" id="playBtn" aria-label="播放或暂停视频">▶ 播放</button>
+        <button class="vbtn act" id="loopBtn" aria-label="切换循环播放">⟳ 循环</button>
+        <div class="vbar"><i id="vfill"></i></div>
+        <span class="vtime" id="vtime">0:00</span>
+      </div>
+      <p class="vdesc">说明：镜头缓慢推进，机械臂在钢筋交叉点迅速打下绑扎丝；短片为 AI 生成示意，无旁白。</p>
+      <p class="ai-cap">配图为 AI 生成示意，非真实影像；技术参数以官方发布为准。</p>
+    </div>
+
+    <div class="note reveal d3">看数据时要看工况：同一类机器人，在不同网片间距、节点密度与施工组织下，公开数据会有差异。</div>
+    <p class="tip reveal d3"><span class="verify">以官方发布为准</span></p>
+    <p style="font-size:9px;color:#c8dfec;margin:12px 0 0">背景图为 AI 生成示意，非真实影像。</p>
+  </div>
+</section>
+
+<!-- ============ 06 接力 / 情境决策 ============ -->
+<section class="screen" id="s6">
+  <div class="content">
+    <p class="kicker reveal"><b>06 /</b> 接力 · RELAY</p>
+    <h2 class="reveal d1">机器人会绑扎<br>工程师决定<em>怎么建</em></h2>
+    <p class="lead reveal d2">自动化不是“无人化”。面对复杂工况，真正需要你做出的是流程决策。</p>
+    <div class="card reveal d2">
+      <h4 style="font-size:13px;margin:0 0 6px">情境 · 楼板顶层钢筋网</h4>
+      <p style="font-size:11.5px;color:var(--mut);margin:0 0 12px">网片交叉密集，局部靠近预留洞口边缘，行进路线上出现一根临时支撑，部分节点被遮挡。</p>
+      <svg class="scene-svg" id="scene" viewBox="0 0 320 150" role="img" aria-label="复杂钢筋网片情境下的两种机器人处理路径示意">
+        <g stroke="#2f6d94" stroke-width="1" opacity=".65">
+          <path d="M20 30H300 M20 60H300 M20 90H300 M20 120H300" class="rt"/>
+          <path d="M40 15V135 M90 15V135 M140 15V135 M190 15V135 M240 15V135 M290 15V135" class="rt"/>
+        </g>
+        <g class="dot"><circle cx="90" cy="90" r="2.5"/><circle cx="140" cy="90" r="2.5"/><circle cx="190" cy="60" r="2.5"/><circle cx="240" cy="120" r="2.5"/></g>
+        <rect class="obst" x="158" y="78" width="30" height="30" rx="3"/>
+        <text x="146" y="128">临时支撑</text><text x="16" y="145">起点</text>
+        <path id="routeA" class="route" d="M26 110 L294 110"/>
+        <path id="routeB" class="route" d="M26 110 Q110 42 176 48 Q250 50 294 108"/>
+      </svg>
+      <p style="font-size:12px;font-weight:700;margin:0 0 8px">你会让机器人怎么处理？</p>
+      <div class="choice">
+        <button data-choice="A">A. 保持原路径，直接穿过密集区继续绑扎</button>
+        <button data-choice="B">B. 先识别障碍与可作业区，调整路径；遮挡节点标记后交人工复核</button>
+      </div>
+      <div class="result" id="result" aria-live="polite"></div>
+    </div>
+
+    <div class="role reveal d2">
+      <div><strong>懂工艺</strong><span>把施工工序翻译成机器人可执行的规则</span></div>
+      <div><strong>懂数据</strong><span>用现场记录验证效率、质量与稳定性</span></div>
+      <div><strong>懂协作</strong><span>为异常工况设计人机协同流程</span></div>
+    </div>
+    <p class="final">智能建造的下一棒<br>交给既懂工地、<em>也懂算法的你</em></p>
+  </div>
+</section>
+
+<footer>
+  <b>素材说明</b>
+  配图与视频均为 AI 生成示意画面，非真实影像，不作为工程实测证据。
+  <b style="margin-top:8px">参考来源类别</b>
+  中国建筑集团及所属企业公开资料 · 行业机器人赛事公开报道 · 智能建造企业产品公开资料 · 主流科技与建设类媒体公开报道 · 国家及地方智能建造相关政策文件。
+  <div class="disclaimer">页面所列技术数据均依据公开资料整理，具体参数、时间与适用范围以官方发布为准。</div>
+</footer>
+
+</div>
+
+<script>
+(function(){
+  var bar=document.querySelector('#progress i');
+  var links=[].slice.call(document.querySelectorAll('.dots a'));
+  var secs=[].slice.call(document.querySelectorAll('section[id]'));
+  function progress(){
+    var max=document.documentElement.scrollHeight-window.innerHeight;
+    bar.style.width=(max>0?window.scrollY/max*100:0)+'%';
+    var line=window.scrollY+window.innerHeight*.42,cur='s1';
+    secs.forEach(function(s){if(s.offsetTop<=line)cur=s.id});
+    links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+cur)});
+  }
+  window.addEventListener('scroll',progress,{passive:true});progress();
+
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})
+  },{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
+
+  // 翻卡
+  document.querySelectorAll('.flip').forEach(function(f){
+    function flip(){f.classList.toggle('on')}
+    f.addEventListener('click',flip);
+    f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}});
+  });
+
+  // 时间轴
+  document.querySelectorAll('.tl-btn').forEach(function(b){
+    b.addEventListener('click',function(){
+      var item=b.parentElement,open=item.classList.toggle('open');
+      b.setAttribute('aria-expanded',open?'true':'false');
+    });
+  });
+
+  // 小测
+  var quiz={
+    q1:{answer:'B',good:'回答正确。公开资料显示，此类机器人通过传感与视觉技术识别钢筋交叉点，实现自主定位。',bad:'再想想：机器人需要先“看见”并定位交叉点，公开资料指向的是视觉识别与图像处理。'},
+    q2:{answer:'B',good:'回答正确。公开产品资料提到自动换轨/换列能力，可在网片上连续推进。',bad:'再想想：设备具备自动换列能力，不需要每绑完一列都由人工搬回起点。'}
+  };
+  Object.keys(quiz).forEach(function(id){
+    var box=document.getElementById(id),fb=document.getElementById('fb'+id.slice(1));
+    var retry=document.querySelector('.retry[data-for="'+id+'"]');
+    box.querySelectorAll('.opt').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        if(box.dataset.done)return;
+        box.dataset.done='1';
+        var right=btn.dataset.ans===quiz[id].answer;
+        box.querySelectorAll('.opt').forEach(function(o){o.disabled=true});
+        btn.classList.add(right?'right':'wrong');
+        if(!right){box.querySelectorAll('.opt').forEach(function(o){if(o.dataset.ans===quiz[id].answer)o.classList.add('right')})}
+        fb.className='fb show '+(right?'good':'bad');
+        fb.innerHTML=(right?'✓ ':'✕ ')+quiz[id][right?'good':'bad']+'<span class="verify">以官方发布为准</span>';
+        retry.classList.add('show');
+      });
+    });
+    retry.addEventListener('click',function(){
+      box.dataset.done='';
+      box.querySelectorAll('.opt').forEach(function(o){o.disabled=false;o.classList.remove('right','wrong')});
+      fb.className='fb';fb.innerHTML='';retry.classList.remove('show');
+    });
+  });
+
+  // 情境决策
+  var scene=document.getElementById('scene'),result=document.getElementById('result');
+  var texts={
+    A:'<b>路径 A · 直接通过</b>看似最快，但可能碰触临时支撑、漏绑遮挡节点，把风险留给后续工序。自动化并不等于无人化，复杂工况需要人机协同。',
+    B:'<b>路径 B · 感知后绕行</b>更稳妥：先识别障碍与可作业区，对可绑扎节点执行作业，异常节点标记后由人工复核。这正是工程师需要设计的人机协作流程。'
+  };
+  document.querySelectorAll('.choice button').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var c=btn.dataset.choice;
+      document.querySelectorAll('.choice button').forEach(function(b){b.classList.remove('sel','alt')});
+      btn.classList.add('sel');if(c==='A')btn.classList.add('alt');
+      scene.classList.remove('a','b');scene.classList.add(c.toLowerCase());
+      result.className='result show '+c.toLowerCase();
+      result.innerHTML=texts[c]+'<span class="verify">以官方发布为准</span>';
+    });
+  });
+
+  // 视频：播放/暂停、点击画面、循环开关、进度
+  var clip=document.getElementById('clip'),box=document.getElementById('videoBox');
+  var playBtn=document.getElementById('playBtn'),loopBtn=document.getElementById('loopBtn');
+  var fill=document.getElementById('vfill'),vtime=document.getElementById('vtime'),mark=document.getElementById('playmark');
+  function fmt(t){if(!isFinite(t))return '0:00';var m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+String(s).padStart(2,'0')}
+  function sync(){
+    var playing=!clip.paused&&!clip.ended;
+    playBtn.textContent=playing?'❚❚ 暂停':'▶ 播放';
+    mark.textContent=playing?'':'▶';
+    box.classList.toggle('playing',playing);
+    fill.style.width=(clip.duration?clip.currentTime/clip.duration*100:0)+'%';
+    vtime.textContent=fmt(clip.currentTime);
+  }
+  function toggle(){if(clip.paused||clip.ended){var p=clip.play();if(p&&p.catch)p.catch(function(){})}else{clip.pause()}}
+  playBtn.addEventListener('click',toggle);
+  clip.addEventListener('click',toggle);
+  mark.addEventListener('click',toggle);
+  loopBtn.addEventListener('click',function(){
+    clip.loop=!clip.loop;loopBtn.classList.toggle('act',clip.loop);
+    loopBtn.textContent=(clip.loop?'⟳ 循环':'⟳ 单次');
+  });
+  clip.addEventListener('play',sync);clip.addEventListener('pause',sync);
+  clip.addEventListener('timeupdate',sync);clip.addEventListener('ended',sync);
+  clip.addEventListener('loadedmetadata',sync);sync();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>四天，一层楼｜空中造楼机 · 智能建造科普</title>
+<style>
+  :root{
+    --bg:#050f19; --bg2:#08192a; --panel:rgba(14,34,53,.86);
+    --line:rgba(122,172,222,.20); --ink:#eaf2fa; --body:#c3d5e6;
+    --dim:#8ba1b6; --acc:#ff8a3d; --blue:#4aa8ff; --cyan:#5fe0d0;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",sans-serif;
+    line-height:1.78;overflow-x:hidden;}
+  .screen{position:relative;max-width:480px;margin:0 auto;padding:62px 22px 54px;
+    min-height:100vh;border-bottom:1px solid var(--line);}
+  .screen:before{content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:linear-gradient(rgba(90,150,210,.06) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(90,150,210,.06) 1px,transparent 1px);
+    background-size:44px 44px;}
+  .inner{position:relative;z-index:2;}
+
+  /* 顶部进度 */
+  .bar{position:fixed;top:0;left:0;height:3px;width:0;z-index:20;
+    background:linear-gradient(90deg,var(--blue),var(--cyan),var(--acc));transition:width .15s linear;}
+  .topmark{position:fixed;top:0;left:0;right:0;z-index:19;display:flex;justify-content:space-between;
+    padding:10px 16px 14px;font-size:10px;letter-spacing:.16em;color:#6d879d;
+    background:linear-gradient(180deg,rgba(5,15,25,1) 0%,rgba(5,15,25,.96) 78%,rgba(5,15,25,0) 100%);}
+
+  .idx{font-family:"Noto Serif CJK SC",serif;font-size:12px;letter-spacing:.26em;color:var(--acc);}
+  .idx em{font-style:normal;color:#54708a;}
+  h1{font-family:"Noto Serif CJK SC",serif;font-size:44px;line-height:1.18;margin:16px 0 12px;
+    letter-spacing:.02em;font-weight:700;}
+  h2{font-family:"Noto Serif CJK SC",serif;font-size:27px;line-height:1.36;margin:12px 0 16px;font-weight:600;}
+  h3{font-size:14px;margin:0 0 6px;color:var(--blue);font-weight:600;letter-spacing:.04em;}
+  p{font-size:15px;color:var(--body);margin:11px 0;}
+  p.lead{font-size:17px;color:#e6f0fa;line-height:1.7;}
+  .dim{color:var(--dim);font-size:12.5px;line-height:1.7;}
+  b,strong{color:#fff;font-weight:600;}
+  .num{font-family:"Noto Serif CJK SC",serif;color:#fff;}
+
+  .rule{height:1px;background:var(--line);margin:22px 0;}
+  .tag{display:inline-block;font-size:10px;letter-spacing:.12em;padding:3px 8px;
+    border:1px solid rgba(95,224,208,.45);color:var(--cyan);border-radius:2px;}
+
+  /* 封面 */
+  #cover{padding:0;min-height:100vh;display:flex;align-items:flex-end;overflow:hidden;}
+  #cover .photo{position:absolute;inset:0;}
+  #cover .photo img{width:100%;height:100%;object-fit:cover;object-position:50% 38%;}
+  #cover .aibadge{top:40px;left:auto;right:10px;}
+  #cover .photo:after{content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(5,15,25,.72) 0%,rgba(5,15,25,.12) 32%,
+      rgba(5,15,25,.55) 62%,rgba(5,15,25,.97) 88%);}
+  #cover .inner{padding:0 22px 46px;}
+  #cover h1{font-size:52px;margin:10px 0 10px;}
+  #cover .sub{font-size:15px;color:#c9dbee;max-width:300px;}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:24px 0 6px;}
+  .kpi{border-top:1px solid rgba(122,172,222,.45);padding-top:9px;}
+  .kpi b{display:block;font-family:"Noto Serif CJK SC",serif;font-size:27px;color:#fff;line-height:1.2;}
+  .kpi span{display:block;font-size:10.5px;color:#93aec4;letter-spacing:.04em;margin-top:2px;}
+  .cue{display:flex;align-items:center;gap:8px;margin-top:26px;font-size:11px;color:#8fa6bb;letter-spacing:.1em;}
+  .cue i{display:block;width:1px;height:26px;background:linear-gradient(180deg,var(--acc),transparent);}
+
+  /* 图片 */
+  figure{margin:20px 0 18px;position:relative;}
+  figure img{width:100%;display:block;border:1px solid var(--line);}
+  .aibadge{position:absolute;top:8px;left:8px;font-size:9.5px;letter-spacing:.1em;
+    padding:2px 6px;color:#ffd9c0;background:rgba(20,10,4,.72);
+    border:1px solid rgba(255,138,61,.5);border-radius:2px;z-index:3;}
+  figcaption{font-size:11px;color:#7d94aa;margin-top:7px;line-height:1.6;}
+
+  /* 卡片 */
+  .card{background:var(--panel);border:1px solid var(--line);padding:16px 15px;margin:12px 0;
+    position:relative;backdrop-filter:blur(4px);}
+  .card:before{content:"";position:absolute;left:-1px;top:-1px;width:12px;height:12px;
+    border-left:2px solid rgba(74,168,255,.55);border-top:2px solid rgba(74,168,255,.55);}
+  .card h3{color:var(--blue);}
+  .card p{margin:6px 0;font-size:14px;}
+
+  /* 数字对比 */
+  .vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:18px 0;}
+  .vs .box{text-align:center;padding:14px 6px;border:1px solid var(--line);background:rgba(10,26,41,.7);}
+  .vs .box b{display:block;font-family:"Noto Serif CJK SC",serif;font-size:28px;color:#fff;line-height:1.2;}
+  .vs .box span{font-size:10.5px;color:var(--dim);}
+  .vs .mid{font-size:20px;color:var(--acc);white-space:nowrap;text-align:center;line-height:1;}
+
+  /* 顶升演示 */
+  .lift{position:relative;height:330px;margin:16px 0 10px;border:1px solid var(--line);
+    background:radial-gradient(120% 80% at 50% 0%,rgba(30,70,110,.45),rgba(6,18,30,.9));
+    overflow:hidden;}
+  .lift .grid{position:absolute;inset:0;background-image:
+      repeating-linear-gradient(0deg,rgba(120,170,220,.13) 0 1px,transparent 1px 26px);}
+  .lift .core{position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+    width:118px;height:262px;background:linear-gradient(90deg,#2a3a48,#4c6172 45%,#26333e);
+    border-left:1px solid rgba(255,255,255,.18);border-right:1px solid rgba(0,0,0,.5);}
+  .lift .floors{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:118px;}
+  .lift .floors div{height:26px;border-top:1px solid rgba(200,230,255,.16);
+    font-size:0;position:relative;}
+  .lift .floors div:after{content:"";position:absolute;right:6px;top:6px;width:20px;height:1px;
+    background:rgba(120,170,220,.25);}
+  .lift .plat{position:absolute;left:50%;bottom:30px;width:238px;height:62px;
+    transform:translate(-50%,0);transition:transform .85s cubic-bezier(.4,.05,.2,1);
+    background:linear-gradient(180deg,#1d4f7d,#0f3151 60%,#0a2238);
+    border:1px solid rgba(95,180,255,.7);box-shadow:0 0 24px rgba(74,168,255,.35),inset 0 0 18px rgba(74,168,255,.18);}
+  .lift .plat:before{content:"空中造楼机";position:absolute;top:9px;left:12px;font-size:10px;
+    letter-spacing:.14em;color:#9fd0ff;}
+  .lift .plat:after{content:"";position:absolute;left:10px;right:10px;bottom:11px;height:20px;
+    border-top:1px solid rgba(159,208,255,.45);
+    background:repeating-linear-gradient(90deg,rgba(159,208,255,.22) 0 1px,transparent 1px 14px);}
+  .lift .plat .leg{position:absolute;top:100%;width:11px;height:26px;
+    background:linear-gradient(180deg,#43789f,#142e44);border:1px solid rgba(95,180,255,.35);}
+  .lift .plat .leg.l{left:56px;} .lift .plat .leg.r{right:56px;}
+  .lift .plat .cap{position:absolute;top:calc(100% + 26px);width:26px;height:7px;background:#ff8a3d;opacity:.9;}
+  .lift .plat .cap.l{left:50px;} .lift .plat .cap.r{right:50px;}
+  .lift .corelabel{position:absolute;left:10px;bottom:118px;font-size:9.5px;letter-spacing:.22em;
+    color:#7f9cb3;writing-mode:vertical-rl;}
+  .lift .hud{position:absolute;left:12px;top:10px;font-size:10.5px;color:#8fb4cf;letter-spacing:.08em;}
+  .lift .hud b{color:#fff;font-family:"Noto Serif CJK SC",serif;font-size:15px;}
+  .lift .arrow{position:absolute;right:16px;bottom:70px;color:var(--cyan);font-size:11px;
+    writing-mode:vertical-rl;letter-spacing:.2em;opacity:.8;}
+  .vidbox{display:flex;gap:14px;align-items:flex-start;margin:16px 0 8px;}
+  .vidframe{position:relative;flex:0 0 190px;width:190px;border:1px solid rgba(122,172,222,.35);
+    background:#000;box-shadow:0 12px 30px rgba(0,0,0,.5);}
+  .vidframe video{display:block;width:100%;height:auto;}
+  .vidframe .aibadge{top:6px;left:6px;font-size:8.5px;padding:2px 5px;}
+  .vidinfo{font-size:12px;color:var(--dim);line-height:1.8;}
+  .vidinfo b{display:block;color:#dceaf7;font-size:13.5px;margin-bottom:4px;}
+  .liftbar{display:flex;gap:10px;align-items:center;margin:0 0 6px;}
+  .btn{flex:1;padding:13px 0;border:1px solid rgba(95,224,208,.55);background:rgba(12,40,52,.9);
+    color:#c8f6ef;font-size:14px;letter-spacing:.16em;border-radius:2px;font-family:inherit;}
+  .btn:active{background:rgba(30,80,95,.95);}
+  .btn[disabled]{opacity:.45;}
+  .hint{font-size:11px;color:var(--dim);min-height:18px;}
+
+  /* 时间轴 */
+  .tl{list-style:none;margin:12px 0 4px;padding:0;position:relative;}
+  .tl:before{content:"";position:absolute;left:6px;top:6px;bottom:10px;width:1px;background:var(--line);}
+  .tl li{padding:10px 0 10px 26px;position:relative;cursor:pointer;}
+  .tl li:before{content:"";position:absolute;left:2px;top:17px;width:9px;height:9px;border-radius:50%;
+    background:#1a3b55;border:1px solid rgba(122,172,222,.5);}
+  .tl li.on:before{background:var(--acc);border-color:var(--acc);box-shadow:0 0 10px rgba(255,138,61,.7);}
+  .tl li b{display:block;font-size:14px;color:#dceaf7;}
+  .tl li span{font-size:11.5px;color:var(--dim);}
+  .tl li.on b{color:#fff;}
+  .panel{background:linear-gradient(180deg,rgba(20,44,68,.9),rgba(8,22,36,.9));
+    border:1px solid var(--line);padding:15px;margin-top:10px;}
+  .panel .p1{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;}
+  .panel .p1 i{font-style:normal;font-size:11px;letter-spacing:.14em;color:var(--acc);}
+  .panel .p1 b{font-family:"Noto Serif CJK SC",serif;font-size:30px;color:#fff;line-height:1;}
+  .panel .p1 b small{font-size:12px;color:#a9c0d3;margin-left:3px;font-family:inherit;}
+  .panel p{margin:6px 0;font-size:13.5px;}
+  .metrics{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);margin-top:14px;}
+  .metrics div{background:#08192a;padding:11px 10px;}
+  .metrics span{display:block;font-size:10px;color:var(--dim);letter-spacing:.06em;}
+  .metrics b{font-family:"Noto Serif CJK SC",serif;font-size:19px;color:#fff;}
+  .metrics b small{font-size:10px;color:#9db6ca;margin-left:2px;}
+
+  .tabs{display:flex;gap:6px;margin:16px 0 10px;}
+  .tab{flex:1;text-align:center;font-size:12px;padding:8px 0;border:1px solid var(--line);
+    color:#9db6ca;background:rgba(10,26,41,.6);border-radius:2px;}
+  .tab.on{color:#fff;border-color:rgba(95,224,208,.55);background:rgba(18,52,66,.85);}
+  .tabbody{min-height:96px;}
+
+  .quote{border-left:3px solid var(--acc);padding:2px 0 2px 15px;margin:22px 0;
+    font-family:"Noto Serif CJK SC",serif;font-size:18px;line-height:1.85;color:#f0f6fc;}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 4px;}
+  .chip{font-size:12px;padding:8px 11px;border:1px solid var(--line);color:#a9c2d6;
+    background:rgba(10,26,41,.7);border-radius:16px;}
+  .chip.on{color:#fff;border-color:rgba(255,138,61,.7);background:rgba(60,30,14,.7);}
+  .chipout{font-size:13px;color:var(--body);min-height:64px;border-top:1px dashed var(--line);
+    padding-top:10px;margin-top:8px;}
+
+  .src{font-size:11.5px;color:#7f97ad;line-height:1.9;}
+  .src a{color:#8fc4ff;text-decoration:none;}
+  .foot{font-size:10.5px;color:#4f677c;letter-spacing:.1em;margin-top:26px;}
+  @media (min-width:481px){body{background:#03090f;} .screen{background:var(--bg);}}
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+<div class="topmark"><span>空中造楼机 · INTEGRATED PLATFORM</span><span id="pgnum">00 / 06</span></div>
+
+<!-- ===== 封面 ===== -->
+<section class="screen" id="cover">
+  <div class="photo">
+    <img src="assets/cover.jpg" alt="夜间，蓝色集成平台包裹超高层顶部">
+    <span class="aibadge">AI 生成 · 示意</span>
+  </div>
+  <div class="inner">
+    <div class="idx">智能建造 · 科普 H5　<em>／　大国重器</em></div>
+    <h1>四天，<br>一层楼</h1>
+    <p class="sub">一台叫“空中造楼机”的装备，<br>怎样把 388 米的高楼推上天空。</p>
+    <div class="kpis">
+      <div class="kpi"><b>818</b><span>吨　平台自重</span></div>
+      <div class="kpi"><b>400</b><span>吨　单支点承载</span></div>
+      <div class="kpi"><b>70+</b><span>次　整体顶升</span></div>
+    </div>
+    <div class="cue"><i></i>向下滑动　看它如何长高</div>
+  </div>
+</section>
+
+<!-- ===== 01 钩子 ===== -->
+<section class="screen" id="s1">
+  <div class="inner">
+    <div class="idx">01　<em>HOOK</em></div>
+    <h2>夜里，城市上方<br>悬着一只蓝盒子</h2>
+    <p class="lead">它不是广告牌，<br>是一间工厂。</p>
+    <p>388 米的深圳城脉金融中心封顶之前，楼顶一直罩着这个长 29 米、宽 27 米、高 29 米的钢结构平台。它的学名很长——<b>轻量化支点顶模集成平台</b>，工程界都叫它<b>空中造楼机</b>。</p>
+    <p>平台自重 818 吨，能稳稳地停在百米高空；内部集成钢筋、模板、浇筑、养护各道工序，一次覆盖 4 层半的高度。每建完一个标准层，平台就整体向上顶升一次。</p>
+    <p>70 多次顶升之后，大楼封顶。它的“生长速度”接近 <b class="num">4 天一层</b>，比传统模架工效提升 <b class="num">30%</b>。</p>
+    <div class="card">
+      <h3>它和脚手架不是一回事</h3>
+      <p>脚手架是围着楼往上搭的；造楼机骑在楼顶上，把整栋楼“套”在里面，跟着楼一起往上爬。</p>
+    </div>
+    <p class="dim">数据来源：中国建筑官网《高空上的“造楼工厂”》，2022-10。</p>
+  </div>
+</section>
+
+<!-- ===== 02 困局 ===== -->
+<section class="screen" id="s2">
+  <div class="inner">
+    <div class="idx">02　<em>DILEMMA</em></div>
+    <h2>300 米，<br>是一道墙</h2>
+    <p>在建筑行业，300 米是超高层门槛，500 米是更难的关口。楼越高，风越不是“风”——500 米高楼的横向摆幅可以达到 <b>1 米</b>。</p>
+    <figure>
+      <img src="assets/dilemma.jpg" alt="高空钢筋作业与密布脚手架">
+      <span class="aibadge">AI 生成 · 示意</span>
+      <figcaption>AI 生成示意图：两千年代超高层顶部，工人在结构边缘绑扎钢筋，四周密布脚手架与安全网。非真实现场照片。</figcaption>
+    </figure>
+    <div class="vs">
+      <div class="box"><b>1007</b><span>天　合同总工期</span></div>
+      <div class="mid">→</div>
+      <div class="box"><b>3.5</b><span>天　必须完成一层</span></div>
+    </div>
+    <p>2007 年，432 米的广州西塔开工。按合同工期倒推，必须三天半建一层。而当时的滑模、爬模、提模，把这套要求判了“不可能”。</p>
+    <div class="card">
+      <h3>三重挤压</h3>
+      <p><b>工序打架</b>——模板、钢筋、浇筑、养护挤在同一个作业面，谁等谁都是停工。</p>
+      <p><b>人悬在边缘</b>——几百米高空临边作业，安全全靠一根安全带和一层网。</p>
+      <p><b>装备买不到</b>——这套超高层模架体系没有现成产品可采购，只能自己造。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 03 突围 ===== -->
+<section class="screen" id="s3">
+  <div class="inner">
+    <div class="idx">03　<em>BREAKTHROUGH</em></div>
+    <h2>把工地<br>装进一只盒子</h2>
+    <figure>
+      <img src="assets/principle.jpg" alt="集成平台与核心筒剖面示意">
+      <span class="aibadge">AI 生成 · 示意</span>
+      <figcaption>AI 生成示意图：核心筒外墙、集成平台、支撑腿与顶升方向。原理示意，非施工图。</figcaption>
+    </figure>
+    <div class="card"><h3>① 微凸支点：向墙面“借力”</h3>
+      <p>利用核心筒外墙表面 <b>2—3 厘米</b>的素混凝土凸起承力，一个支点可扛 <b>400 吨</b>。不用在墙上打孔预埋，墙面不留伤，支点还能随墙体变化重排。</p></div>
+    <div class="card"><h3>② 液压顶升：把千吨托起来</h3>
+      <p>大行程液压千斤顶托起整座平台，一次顶升一层。武汉绿地中心的平台总重接近 <b>4000 吨</b>，相当于 3000 辆小汽车，<b>5 小时</b>顶升 <b>4.5 米</b>。</p></div>
+    <div class="card"><h3>③ 塔机模架一体化：一间真的工厂</h3>
+      <p>塔吊、临时消防、堆场、模板全部集成在平台上，共用支点、同步爬升。作业面从 3 层半扩到 <b>4 层半</b>，竖向与水平结构同步施工——工地变成了一条立体流水线。</p></div>
+
+    <div class="rule"></div>
+    <h3 style="color:var(--acc);font-size:11px;letter-spacing:.2em;">看见一次顶升</h3>
+    <div class="vidbox">
+      <div class="vidframe">
+        <video src="assets/lift.mp4" autoplay muted loop playsinline preload="auto"></video>
+        <span class="aibadge">AI 生成</span>
+      </div>
+      <div class="vidinfo">
+        <b>5 秒，一层楼</b>
+        首帧为封面夜景，镜头由下向上仰拍：液压支腿伸出，平台带着模板整体顶升，塔吊同步上升。<br>
+        <span style="color:#7d94aa;">seedance 2.0 fast · 720p · 9:16</span><br>
+        <span style="color:#7d94aa;">AI 生成示意影像，非真实施工画面。</span>
+      </div>
+    </div>
+
+    <div class="rule"></div>
+    <h3 style="color:var(--acc);font-size:11px;letter-spacing:.2em;">互动 · 自己顶一次</h3>
+    <p class="dim" style="margin-top:6px;">点下面的按钮，让平台往上走一层。真实设备由控制中心“一键顶升”，全过程不到 5 小时。</p>
+    <div class="lift">
+      <div class="grid"></div>
+      <div class="core"></div>
+      <div class="floors" id="floors"></div>
+      <div class="plat" id="plat">
+        <span class="leg l"></span><span class="leg r"></span>
+        <span class="cap l"></span><span class="cap r"></span>
+      </div>
+      <div class="corelabel">核 心 筒</div>
+      <div class="hud">已建楼层　<b id="floornum">12</b> F<br><span id="status" style="font-size:10px;">平台待顶升</span></div>
+      <div class="arrow">↑ 顶升方向</div>
+    </div>
+    <p class="dim" style="margin:-2px 0 8px;">图例：灰色竖井＝核心筒，蓝色体＝集成平台，橙块＝微凸支点承力件（单点约 400 吨）。</p>
+    <div class="liftbar">
+      <button class="btn" id="liftBtn">顶　升</button>
+      <button class="btn" id="resetBtn" style="flex:0 0 74px;border-color:var(--line);color:#9db6ca;background:rgba(10,26,41,.7);">复位</button>
+    </div>
+    <p class="hint" id="liftHint">第 0 次顶升 · 平台停在 12F</p>
+  </div>
+</section>
+
+<!-- ===== 04 破壁 ===== -->
+<section class="screen" id="s4">
+  <div class="inner">
+    <div class="idx">04　<em>BREAK THE WALL</em></div>
+    <h2>四代迭代，<br>把“不可能”做成标准</h2>
+    <ul class="tl" id="tl">
+      <li class="on" data-k="0"><b>第一代 · 低位顶升钢平台</b><span>2007—2009　广州西塔 432 米</span></li>
+      <li data-k="1"><b>第二代 · 模块化低位顶模</b><span>2009　拆成标准组件，可周转</span></li>
+      <li data-k="2"><b>第三代 · 微凸支点顶模</b><span>2012　武汉中心 438 米</span></li>
+      <li data-k="3"><b>第四代 · 智能化集成平台</b><span>2014—2016　中国尊 528 米</span></li>
+    </ul>
+    <div class="panel" id="detail">
+      <div class="p1"><i id="d-year">2007—2009</i><b id="d-num">2<small>天/层 最快</small></b></div>
+      <p id="d-title">广州西塔：第一代顶模</p>
+      <p id="d-desc">把模板和挂架悬挂在钢平台下，用支承在剪力墙预留洞处的千斤顶整体顶升。核心筒最快 2 天一个结构层，总工期缩短 280 天。</p>
+      <div class="metrics" id="d-metrics"></div>
+    </div>
+
+    <div class="rule"></div>
+    <h3 style="color:var(--acc);font-size:11px;letter-spacing:.2em;">同一套技术，长出了三种装备</h3>
+    <div class="tabs" id="tabs">
+      <div class="tab on" data-t="0">超高层</div>
+      <div class="tab" data-t="1">住宅</div>
+      <div class="tab" data-t="2">桥梁</div>
+    </div>
+    <div class="tabbody">
+      <div class="panel" style="margin-top:0;">
+        <div class="p1"><i id="t-label">超高层 · 集成平台</i><b id="t-num">3<small>天/层</small></b></div>
+        <p id="t-desc">最新一代承载力达数千吨，可抵抗 17 级飓风，最快 3 天一个结构层，已助力 20 座 300 米以上摩天楼（其中 400 米以上 11 座）。</p>
+      </div>
+    </div>
+    <p class="dim">荣誉：近 20 项国家专利、7 项省部级以上科技奖；“超高层智能化整体顶升工作平台及模架体系”获国家技术发明奖二等奖，相关成果获国家科学技术进步奖二等奖。</p>
+  </div>
+</section>
+
+<!-- ===== 05 接力 ===== -->
+<section class="screen" id="s5">
+  <div class="inner">
+    <div class="idx">05　<em>RELAY</em></div>
+    <h2>从“三天一层楼”<br>到“80 分钟一层”</h2>
+    <figure>
+      <img src="assets/relay.jpg" alt="年轻工程师在数字孪生大屏前">
+      <span class="aibadge">AI 生成 · 示意</span>
+      <figcaption>AI 生成示意图：智能建造控制中心与数字孪生界面。非真实项目画面。</figcaption>
+    </figure>
+    <p>1983 年，深圳国贸大厦用滑模创下“三天一层楼”，那是“深圳速度”的起点。四十年后，住宅造楼机把一层楼压缩到 <b>80 分钟</b>，桥梁造塔机把千米级桥塔的施工从爬模里解放出来。</p>
+    <p>这条曲线背后，不是一台机器变快了，而是<b>建造方式</b>变了：从“人围着楼转”，到“楼在工厂里长”。</p>
+    <p class="quote">关键核心技术<br>要不来、买不来、讨不来。<br>在 500 米高空，<br>这句话是有重量的。</p>
+    <p>第一代顶模的图纸是自己画的，钢结构找厂加工，电控液压系统买配件自己组装，顶升试验是研发人员冒着生命危险做的。所谓自立自强，落到工程上就是这些具体的事。</p>
+    <p>今天，造楼机接上了传感器、监控系统和数字孪生；明天，它要接上算法、机器人和更省的材料。作为智能建造专业的学生，我们面对的不是“能不能造出来”，而是“能不能造得更聪明、更安全、更省”。</p>
+
+    <div class="rule"></div>
+    <h3 style="color:var(--acc);font-size:11px;letter-spacing:.2em;">互动 · 下一步，你想让它解决什么</h3>
+    <div class="chips" id="chips">
+      <div class="chip" data-c="0">更轻的平台</div>
+      <div class="chip" data-c="1">会自己决策的工地</div>
+      <div class="chip" data-c="2">更省的材料</div>
+    </div>
+    <p class="chipout" id="chipout">点一个方向，看看它对应哪个技术命题。</p>
+  </div>
+</section>
+
+<!-- ===== 尾页 ===== -->
+<section class="screen" id="s6">
+  <div class="inner">
+    <div class="idx">06　<em>SOURCES &amp; NOTES</em></div>
+    <h2>素材说明<br>与数据出处</h2>
+    <p><span class="tag">AI 生成素材标注</span></p>
+    <p class="dim">本页 4 张配图均由 AI 生成（Seedream 5.5 文生图），仅作原理与场景示意，<b>不是真实现场照片</b>；每张图左上角均标注“AI 生成”。生成提示词与迭代记录见配套文档。</p>
+    <p class="dim">第 3 屏“看见一次顶升”为 AI 生成的 5 秒竖版示意影像（seedance 2.0 fast，720p，首帧取封面图）；下方“自己顶一次”为可交互 CSS 动效。两者均为原理示意，<b>不是真实施工影像</b>。</p>
+    <div class="rule"></div>
+    <h3 style="color:var(--blue);font-size:11px;letter-spacing:.2em;">数据出处（均为公开报道，已交叉核对）</h3>
+    <div class="src">
+      ① 中国建筑官网《高空上的“造楼工厂”》，2022-10-12：818 吨平台、29×27×29 米、70 多次顶升、近 4 天一层、工效提升 30%、8 级风可作业。<br>
+      ② 澎湃新闻《“空中造楼机”！超高层建造神器 4.0 时代》，2019-05-21：四代迭代、微凸支点 400 吨/支点、武汉中心 4 天一层、中国尊 1600㎡ / 2300 吨。<br>
+      ③ 澎湃新闻《中国基建重器刷新世界认知》，2018-03-26：平台总重近 4000 吨、5 小时顶升 4.5 米、500 米高楼摆幅 1 米。<br>
+      ④ 国务院国资委《建造“脊梁”——中建三局张琨》，2019-07：一代顶模 2 天一层、工期缩短 280 天、二代模块化、三代 4000 多吨顶升力。<br>
+      ⑤ 中国经济网《“中国速度”的建造密码》，2021-08：20 座 300 米以上（400 米以上 11 座）、住宅造楼机 80 分钟一层、宜昌伍家岗长江大桥造塔机。<br>
+      ⑥ 中国建筑《张琨：为“中国建造”增添一抹亮色》，2025-04：抗 17 级飓风、最快 3 天一层、国家技术发明奖二等奖等。
+    </div>
+    <p class="dim" style="margin-top:14px;">口径说明：不同代际、不同项目的指标不同（2—5 天/层、8—17 级抗风），本文按“代际 + 项目”分别标注，不混用单一数字。</p>
+    <div class="foot">智能建造 · 科普 H5　|　2026.12　|　数据核验完成</div>
+  </div>
+</section>
+
+<script>
+/* 进度条 + 页码 */
+const bar=document.getElementById('bar'), pg=document.getElementById('pgnum');
+const screens=[...document.querySelectorAll('.screen')];
+function onScroll(){
+  const h=document.body.scrollHeight-innerHeight;
+  bar.style.width=(scrollY/h*100)+'%';
+  let cur=0; screens.forEach((s,i)=>{ if(s.getBoundingClientRect().top<innerHeight*0.5) cur=i; });
+  pg.textContent=String(cur).padStart(2,'0')+' / 06';
+}
+addEventListener('scroll',onScroll,{passive:true}); onScroll();
+
+/* 顶升演示 */
+const MAXSTEP=4, FLOOR0=12;
+let step=0;
+const plat=document.getElementById('plat'),
+      floornum=document.getElementById('floornum'), statusEl=document.getElementById('status'),
+      hint=document.getElementById('liftHint'), floors=document.getElementById('floors'),
+      liftBtn=document.getElementById('liftBtn');
+for(let i=0;i<12;i++){const d=document.createElement('div');floors.appendChild(d);}
+const WORDS=['平台脱离支点，模板随行上升','支撑腿换步，平台就位','钢筋、模板、浇筑、养护分层展开','平台升至新一层，流水线继续'];
+function render(){
+  plat.style.transform=`translate(-50%,-${step*32}px)`;
+  floornum.textContent=FLOOR0+step;
+  if(step===0){statusEl.textContent='平台待顶升';}
+  else{statusEl.textContent='已顶升 '+step+' 层';}
+  if(step>0){hint.textContent=`第 ${step} 次顶升 · ${WORDS[step-1]}　（1 次 ≈ 5 小时）`;}
+  else{hint.textContent='第 0 次顶升 · 平台停在 '+FLOOR0+'F';}
+  liftBtn.disabled = step>=MAXSTEP;
+  if(step>=MAXSTEP){hint.textContent='已到演示上限：4 次顶升 ≈ 一层楼的完整循环。';}
+}
+liftBtn.addEventListener('click',()=>{ if(step<MAXSTEP){step++;render();} });
+document.getElementById('resetBtn').addEventListener('click',()=>{step=0;render();});
+render();
+
+/* 时间轴 */
+const DATA=[
+ {y:'2007—2009',num:'2',unit:'天/层 最快',t:'广州西塔：第一代顶模',
+  d:'把模板和挂架悬挂在钢平台下，用支承在剪力墙预留洞处的千斤顶整体顶升。核心筒最快 2 天一个结构层，总工期缩短 280 天。',
+  m:[['顶升方式','整体液压顶升'],['应用高度','432 米'],['工期收益','缩短 280 天'],['首次应用','广州西塔']]},
+ {y:'2009',num:'350',unit:'万㎡ 累计应用',t:'第二代：模块化低位顶模',
+  d:'把整座模架拆成标准组件，实现跨项目周转使用，成本下降、工业化程度提高。在福州世茂、天津 117 等 8 个以上项目应用。',
+  m:[['核心改进','模块化 / 可周转'],['累计施工','超 350 万㎡'],['工业化','标准组件'],['代表项目','天津 117 大厦']]},
+ {y:'2012',num:'4',unit:'天/层',t:'第三代：微凸支点顶模',
+  d:'用核心筒外墙 2—3 厘米素混凝土凸起承力，单支点 400 吨；顶升力提升至 4000 多吨，平台最大高度 27.8 米，跨 3 层半流水施工。',
+  m:[['单支点承载','400 吨'],['顶升力','4000+ 吨'],['平台高度','27.8 米'],['首次应用','武汉中心']]},
+ {y:'2014—2016',num:'28',unit:'次 少爬升',t:'第四代：智能化集成平台',
+  d:'全球首次把大型塔机直接集成到平台上，塔机与模架共用支点同步爬升，作业面从 3 层半增至 4 层半。中国尊项目减少塔吊自爬升 28 次、节省工期 56 天、减少预埋件 400 吨。',
+  m:[['平台面积','1600 ㎡'],['施工荷载','2300 吨'],['少爬升','28 次'],['抗风','10—14 级']]}
+];
+const tl=document.getElementById('tl');
+function paintT(k){
+  const o=DATA[k];
+  document.getElementById('d-year').textContent=o.y;
+  document.getElementById('d-num').innerHTML=o.num+'<small>'+o.unit+'</small>';
+  document.getElementById('d-title').textContent=o.t;
+  document.getElementById('d-desc').textContent=o.d;
+  document.getElementById('d-metrics').innerHTML=o.m.map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
+}
+tl.querySelectorAll('li').forEach(li=>li.addEventListener('click',()=>{
+  tl.querySelectorAll('li').forEach(x=>x.classList.remove('on'));
+  li.classList.add('on'); paintT(+li.dataset.k);
+}));
+paintT(0);
+
+/* 场景切换 */
+const SC=[
+ {l:'超高层 · 集成平台',n:'3',u:'天/层',d:'最新一代承载力达数千吨，可抵抗 17 级飓风，最快 3 天一个结构层，已助力 20 座 300 米以上摩天楼（其中 400 米以上 11 座）。'},
+ {l:'住宅 · 住宅造楼机',n:'80',u:'分钟/层',d:'把超高层技术“降维”到普通住宅：顶升一层（3 米）最快只需 80 分钟，劳动力减少约 30%，工效提高约 50%，已在广州、重庆、武汉等项目使用。'},
+ {l:'桥梁 · 造塔机',n:'1000',u:'米级主跨',d:'把集成平台移植到桥塔：应用于主跨千米级的宜昌伍家岗长江大桥，打破桥塔施工长期依赖液压爬模的局面，安全、质量与效率同步提升。'}
+];
+const tabs=document.getElementById('tabs');
+tabs.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  tabs.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on');
+  const o=SC[+t.dataset.t];
+  document.getElementById('t-label').textContent=o.l;
+  document.getElementById('t-num').innerHTML=o.n+'<small>'+o.u+'</small>';
+  document.getElementById('t-desc').textContent=o.d;
+}));
+
+/* 接力 chips */
+const CH=[
+ '更轻的平台：把 818 吨的自重继续降下来，用高强钢与拓扑优化减重，让顶升更快、更省能源。',
+ '会自己决策的工地：把传感器、数字孪生和算法接进来，让平台自己判断受力、风速与工序冲突。',
+ '更省的材料：把模板、脚手架、预埋件做成可周转的标准件，用更少的材料建同样的楼。'
+];
+document.getElementById('chips').querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
+  document.querySelectorAll('#chips .chip').forEach(x=>x.classList.remove('on'));
+  c.classList.add('on');
+  document.getElementById('chipout').textContent=CH[+c.dataset.c];
+}));
+</script>
+</body>
+</html>

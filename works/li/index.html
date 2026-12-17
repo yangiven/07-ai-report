@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>奋斗者号 · 万米深潜科普</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{background:#02060f;color:#e8f4ff;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:hidden}
+.screen{min-height:100vh;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 24px;overflow:hidden;scroll-snap-align:start}
+.wrap{width:100%;max-width:520px;position:relative;z-index:2}
+.eyebrow{font-size:12px;letter-spacing:3px;color:#00d4ff;text-transform:uppercase;margin-bottom:14px;font-weight:600}
+h1{font-size:44px;line-height:1.15;font-weight:800;letter-spacing:1px;background:linear-gradient(135deg,#fff 20%,#ff9a6b 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:14px}
+h2{font-size:28px;font-weight:800;line-height:1.3;margin-bottom:16px;color:#fff}
+p.lead{font-size:15px;line-height:1.8;color:#b8d4e8;margin-bottom:16px}
+.hl{color:#ff8a4c;font-weight:700}
+.hl2{color:#00d4ff;font-weight:700}
+.big-num{font-size:64px;font-weight:900;color:#ff6b35;line-height:1;text-shadow:0 0 30px rgba(255,107,53,.45);font-variant-numeric:tabular-nums}
+.unit{font-size:20px;color:#8fb8d0;margin-left:6px}
+.caption{font-size:11px;color:#5f7f96;line-height:1.6;margin-top:10px;border-left:2px solid #2a5878;padding-left:10px}
+.card{background:rgba(12,34,56,.72);border:1px solid rgba(0,212,255,.18);border-radius:16px;padding:20px;margin:16px 0;backdrop-filter:blur(8px);box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.badge{display:inline-block;background:rgba(255,107,53,.15);border:1px solid rgba(255,107,53,.4);color:#ff9a6b;font-size:11px;padding:4px 10px;border-radius:20px;margin-bottom:12px}
+.imgbox{position:relative;border-radius:14px;overflow:hidden;margin:18px 0;border:1px solid rgba(0,212,255,.2)}
+.imgbox img{width:100%;display:block}
+.ai-tag{position:absolute;top:8px;right:8px;background:rgba(2,6,15,.78);color:#7fd4ff;font-size:10px;padding:4px 8px;border-radius:6px;border:1px solid rgba(0,212,255,.3)}
+.ai-note{font-size:10px;color:#54728a;margin-top:6px;line-height:1.5}
+video{width:100%;border-radius:14px;display:block;border:1px solid rgba(0,212,255,.25)}
+.bar{height:8px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden;margin:10px 0}
+.bar>i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#ff6b35,#ffb26b)}
+.row{display:flex;justify-content:space-between;font-size:12px;color:#8fb8d0;margin-top:4px}
+.tl{position:relative;padding-left:26px;margin:12px 0}
+.tl:before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:linear-gradient(#00d4ff,#ff6b35)}
+.tl .item{position:relative;margin-bottom:18px}
+.tl .item:before{content:"";position:absolute;left:-23px;top:5px;width:10px;height:10px;border-radius:50%;background:#ff6b35;box-shadow:0 0 0 4px rgba(255,107,53,.18)}
+.tl .yr{font-size:13px;color:#00d4ff;font-weight:700}
+.tl .tx{font-size:13px;color:#cfe4f2;line-height:1.6;margin-top:3px}
+.btn{display:inline-block;background:linear-gradient(135deg,#ff6b35,#ff9a6b);color:#1a0b04;font-weight:800;font-size:14px;padding:12px 26px;border-radius:30px;border:0;cursor:pointer;margin-top:14px;box-shadow:0 8px 24px rgba(255,107,53,.35)}
+.thinkwall{background:rgba(12,34,56,.7);border:1px solid rgba(0,212,255,.2);border-radius:14px;padding:16px;margin-top:14px}
+.thinkwall .q{font-size:13px;color:#8fb8d0;line-height:1.7}
+.thinkwall .a{font-size:13px;color:#ffcf9e;line-height:1.7;margin-top:8px;padding-left:12px;border-left:2px solid #ff6b35}
+.tips{font-size:11px;color:#54728a;margin-top:22px;text-align:center;letter-spacing:1px}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#00d4ff;margin:0 3px;animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
+.depth-meter{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:9;font-size:10px;color:#5f7f96;text-align:center;writing-mode:vertical-rl;letter-spacing:1px}
+.depth-meter .track{width:3px;height:140px;background:rgba(255,255,255,.1);border-radius:2px;margin:8px auto;position:relative}
+.depth-meter .track i{position:absolute;top:0;left:0;width:100%;background:linear-gradient(#00d4ff,#ff6b35);border-radius:2px;height:0%;transition:height .3s}
+.progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,#00d4ff,#ff6b35);z-index:10;width:0%}
+.bg-glow{position:absolute;border-radius:50%;filter:blur(80px);opacity:.18;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="depth-meter">海平面<span class="track"><i id="depthbar"></i></span>10909米</div>
+
+<!-- 封面 -->
+<section class="screen" id="s0">
+  <div class="bg-glow" style="width:420px;height:420px;background:#ff6b35;top:10%;right:-140px"></div>
+  <div class="wrap" style="text-align:center">
+    <div class="eyebrow">大国重器 · 载人深潜</div>
+    <h1>奋斗者号</h1>
+    <p class="lead">从《九章算术》到万米深渊<br>一次向地球最深处的中国突围</p>
+    <div class="imgbox">
+      <img src="assets/images/cover.jpg" alt="奋斗者号潜水器主视觉">
+      <span class="ai-tag">AI 生成示意图</span>
+    </div>
+    <div class="big-num">10909<span class="unit">米</span></div>
+    <p class="lead" style="margin-top:6px">马里亚纳海沟坐底深度 · 2020年11月10日</p>
+    <div class="caption">本作品图片/视频均为 AI 生成科普示意图，非真实实拍；关键数据引自公开报道。</div>
+    <p class="tips"><span class="dot"></span> 向下滑动开始深潜 <span class="dot"></span></p>
+  </div>
+</section>
+
+<!-- 钩子 -->
+<section class="screen" id="s1">
+  <div class="bg-glow" style="width:360px;height:360px;background:#0066aa;bottom:5%;left:-120px"></div>
+  <div class="wrap">
+    <div class="eyebrow">01 / 钩子</div>
+    <h2>1100 个大气压，<br>到底有多可怕？</h2>
+    <p class="lead">相当于把<span class="hl">一辆小汽车</span>全部重量压在一根手指甲上。在万米海底，这个压力真实存在。</p>
+    <video src="assets/videos/dive.mp4" autoplay muted loop playsinline></video>
+    <div class="ai-note">▲ 上述视频为 AI 生成科普示意图（5秒循环），非实拍画面。</div>
+    <div class="card">
+      <span class="badge">压力换算</span>
+      <div class="row"><span>深度</span><span>每 10 米 +1 个大气压</span></div>
+      <div class="bar"><i style="width:100%"></i></div>
+      <div class="row"><span>10909 米</span><span class="hl">≈ 110 MPa</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 困局 -->
+<section class="screen" id="s2">
+  <div class="bg-glow" style="width:320px;height:320px;background:#ff6b35;top:8%;right:-100px"></div>
+  <div class="wrap">
+    <div class="eyebrow">02 / 困局</div>
+    <h2>一颗"心"的封锁</h2>
+    <p class="lead">载人球舱是潜水器的"心脏"，必须用<span class="hl">高强度钛合金</span>打造。而这种特种钛合金板材与焊接工艺，长期被国外严格封锁，买不到、求不来。</p>
+    <div class="card">
+      <span class="badge">三道"卡脖子"难题</span>
+      <div class="tl">
+        <div class="item"><div class="yr">材料</div><div class="tx">Ti62A 新型钛合金，强度与韧性必须同时达标</div></div>
+        <div class="item"><div class="yr">成形</div><div class="tx">复杂曲面整体锻造成形，尺寸精度以毫米计</div></div>
+        <div class="item"><div class="yr">焊接</div><div class="tx">电子束焊接，焊缝不能有丝毫缺陷</div></div>
+      </div>
+    </div>
+    <div class="caption">技术难点资料整理自公开科普文献，用于教学演示。</div>
+  </div>
+</section>
+
+<!-- 突围 -->
+<section class="screen" id="s3">
+  <div class="bg-glow" style="width:340px;height:340px;background:#00d4ff;bottom:8%;left:-130px"></div>
+  <div class="wrap">
+    <div class="eyebrow">03 / 突围</div>
+    <h2>把"心脏"造出来</h2>
+    <p class="lead">科研团队联合攻关，从材料配方到焊接工艺<span class="hl2">全链条自主研制</span>，攻克 100 余项技术难关，实现载人球舱 <span class="hl">100% 国产化</span>。</p>
+    <div class="imgbox">
+      <img src="assets/images/sphere.jpg" alt="钛合金载人球舱剖面示意图">
+      <span class="ai-tag">AI 生成示意图</span>
+    </div>
+    <div class="ai-note">▲ 球舱剖面为 AI 生成原理示意图，受力箭头为科普表达，非工程图纸。</div>
+    <div class="card">
+      <span class="badge">关键突破</span>
+      <p class="lead" style="margin:0">球舱内径 2 米，可搭载 <span class="hl">3 名</span>科考员，累计完成 <span class="hl">100+</span> 次万米级下潜，可靠性经受实战检验。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 破壁 -->
+<section class="screen" id="s4">
+  <div class="bg-glow" style="width:380px;height:380px;background:#0a4a7a;top:6%;right:-120px"></div>
+  <div class="wrap">
+    <div class="eyebrow">04 / 破壁</div>
+    <h2>抵达未知之境</h2>
+    <p class="lead">2020 年 11 月 10 日，奋斗者号在马里亚纳海沟成功坐底 <span class="hl">10909 米</span>，中国成为世界上少数具备万米载人深潜能力的国家。</p>
+    <div class="imgbox">
+      <img src="assets/images/seafloor.jpg" alt="万米海底热液喷口与深海生物示意图">
+      <span class="ai-tag">AI 生成示意图</span>
+    </div>
+    <div class="ai-note">▲ 海底热液喷口与生物为 AI 生成科普示意图，非真实拍摄。</div>
+    <div class="card">
+      <span class="badge">科学收获</span>
+      <p class="lead" style="margin:0">万米海底采集生物、沉积物样品，发现深海新物种，为研究地球深部碳循环与生命极限提供珍贵样本。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 接力 -->
+<section class="screen" id="s5">
+  <div class="bg-glow" style="width:360px;height:360px;background:#ff6b35;bottom:5%;left:-120px"></div>
+  <div class="wrap">
+    <div class="eyebrow">05 / 接力</div>
+    <h2>从 7062 到 10909</h2>
+    <p class="lead">深潜不是一个人的冲刺，而是一代代人的接力。</p>
+    <div class="imgbox">
+      <img src="assets/images/relay.jpg" alt="蛟龙号到奋斗者号深潜接力示意图">
+      <span class="ai-tag">AI 生成示意图</span>
+    </div>
+    <div class="ai-note">▲ 双潜水器对比图为 AI 生成科普示意图，深度数据引自公开报道。</div>
+    <div class="tl">
+      <div class="item"><div class="yr">2012 · 蛟龙号</div><div class="tx">下潜 7062 米，奠定中国载人深潜基础</div></div>
+      <div class="item"><div class="yr">2017 · 深海勇士号</div><div class="tx">国产化率 95%，迈向自主可控</div></div>
+      <div class="item"><div class="yr">2020 · 奋斗者号</div><div class="tx">10909 米，抵达万米深渊</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 思政收尾 -->
+<section class="screen" id="s6">
+  <div class="bg-glow" style="width:400px;height:400px;background:#00d4ff;top:5%;right:-140px"></div>
+  <div class="wrap">
+    <div class="eyebrow">06 / 奋斗者精神</div>
+    <h2>把论文写在<br>万米深海</h2>
+    <p class="lead">"奋斗者"三个字，是科技自立自强的注脚。关键核心技术买不来、讨不来，唯有自主创新，才能把命运掌握在自己手中。</p>
+    <div class="imgbox">
+      <img src="assets/images/team.jpg" alt="科考团队与钛合金载人球舱示意图">
+      <span class="ai-tag">AI 生成示意图</span>
+    </div>
+    <div class="ai-note">▲ 人物与球舱场景为 AI 生成科普示意图，非真实人物照片。</div>
+    <div class="thinkwall">
+      <div class="q">写在最后：作为新时代青年，你从"奋斗者号"身上读到了什么？</div>
+      <div class="a">"上九天揽月，下五洋捉鳖"——从仰望星空到深海探索，自主创新的底气，来自一代代科研人的接续奋斗。</div>
+    </div>
+    <button class="btn" onclick="location.href='#s0'">再潜一次 ↑</button>
+    <p class="tips">奋斗者号 H5 科普作品 · 思政融入：科技自立自强 / 接续奋斗 / 大国重器</p>
+  </div>
+</section>
+
+<script>
+const bar=document.getElementById('progress');
+const depth=document.getElementById('depthbar');
+window.addEventListener('scroll',()=>{
+  const h=document.documentElement.scrollHeight-window.innerHeight;
+  const p=Math.min(100,Math.max(0,window.scrollY/h*100));
+  bar.style.width=p+'%';
+  depth.style.height=p+'%';
+});
+</script>
+</body>
+</html>
